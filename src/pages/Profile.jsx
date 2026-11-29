@@ -415,7 +415,7 @@ function Profile() {
                             <div className="grid gap-4 sm:grid-cols-2">
                                 {accounts.map((account) => {
                                     const balance = Number(account.balance) || 0;
-                                    const balanceIsPositive = balance >= 0;
+                                    const balanceIsPositive = account.type === 0 ? balance >= 0 : balance <= 0;
 
                                     return (
                                         <article key={account.id} className="rounded-xl border border-gray-200 p-5 shadow-sm transition hover:shadow-md">
@@ -423,7 +423,9 @@ function Profile() {
                                                 <div>
                                                     <h3 className="font-semibold text-gray-900">{account.name}</h3>
                                                     <p className={`mt-3 text-2xl font-bold ${balanceIsPositive ? "text-green-600" : "text-red-600"}`}>
-                                                        {balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                        {account.type === 0 ? 
+                                                            balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 
+                                                            (balance * -1).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                     </p>
                                                 </div>
                                                 <div className="flex gap-1">
