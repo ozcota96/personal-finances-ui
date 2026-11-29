@@ -35,7 +35,9 @@ function Dashboard() {
         return movementAccountName === selectedAccount.name;
       })
     : movements;
-  const totalBalance = accounts.reduce(
+  const totalBalance = accounts
+  .filter((account) => account.type === 0)
+  .reduce(
     (total, account) => total + (Number(account.balance) || 0),
     0,
   );
@@ -87,6 +89,7 @@ function Dashboard() {
     setMovementToEdit(null);
     setError("");
     await fetchMovements();
+    await fetchAccounts();
   };
 
   const handleNewMovement = () => {
@@ -235,7 +238,11 @@ function Dashboard() {
               </p>
               <p className="mt-1 text-3xl font-bold text-slate-900">
                 {currencyFormatter.format(
-                  selectedAccount ? Number(selectedAccount.balance) || 0 : totalBalance,
+                  selectedAccount ? 
+                    selectedAccount.type === 0 ?
+                      Number(selectedAccount.balance) || 0 
+                    : Number(selectedAccount.balance * -1) || 0
+                  : totalBalance,
                 )}
               </p>
             </div>
@@ -272,8 +279,15 @@ function Dashboard() {
                       {account.name}
                     </span>
                     <span className="mt-2 block text-lg font-bold text-slate-900">
-                      {currencyFormatter.format(Number(account.balance) || 0)}
+                      {account.type === 0
+                        ? currencyFormatter.format(Number(account.balance) || 0)
+                        : currencyFormatter.format(Number(account.balance * -1) || 0)}
                     </span>
+                    {account.type === 1 && (
+                      <span className="mt-1 block text-sm font-medium text-slate-500">
+                        Credit Limit: {currencyFormatter.format(Number(account.creditLimit - account.balance) || 0)}
+                      </span>
+                    )}
                   </button>
                 );
               })}

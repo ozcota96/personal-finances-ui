@@ -3,7 +3,15 @@ import api from "../services/api";
 
 function AccountForm({ account, onClose, onSuccess }) {
   const [accountName, setAccountName] = useState(account?.name || "");
-  const [balance, setbalance] = useState(account?.balance ?? 0);
+  const [balance, setBalance] = useState(account?.balance ?? 0);
+  const [type, setType] = useState(account?.type || 0);
+  const [statementClosingDay, setstatementClosingDay] = useState(
+    account?.statementClosingDay || 1,
+  );
+  const [creditLimit, setCreditLimit] = useState(account?.creditLimit ?? 0);
+  const [paymentDueDay, setPaymentDueDay] = useState(
+    account?.paymentDueDay || 1,
+  );
   const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
@@ -14,6 +22,10 @@ function AccountForm({ account, onClose, onSuccess }) {
       const accountData = {
         name: accountName,
         balance: parseFloat(balance) || 0,
+        type: type,
+        statementClosingDay: parseInt(statementClosingDay) || 1,
+        creditLimit: parseFloat(creditLimit) || 0,
+        paymentDueDay: parseInt(paymentDueDay) || 1,
       };
 
       if (account) {
@@ -49,6 +61,18 @@ function AccountForm({ account, onClose, onSuccess }) {
             className="w-full border rounded-lg px-3 py-2"
             required
           />
+          <label htmlFor="type" className="block text-sm font-medium">
+            Account Type
+          </label>
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+            disabled={account? true : false}
+          >
+            <option value="0">Debit Card</option>
+            <option value="1">Credit Card</option>
+          </select>
           <label htmlFor="balance" className="block text-sm font-medium">
             Balance
           </label>
@@ -56,10 +80,51 @@ function AccountForm({ account, onClose, onSuccess }) {
             type="number"
             step="0.01"
             value={balance}
-            onChange={(e) => setbalance(e.target.value)}
+            onChange={(e) => setBalance(e.target.value)}
             className="w-full border rounded-lg px-3 py-2"
             required
           />
+          <label
+            htmlFor="statementClosingDay"
+            className="block text-sm font-medium"
+          >
+            Statement Closing Date
+          </label>
+          <input
+            type="number"
+            value={statementClosingDay}
+            onChange={(e) => setstatementClosingDay(e.target.value)}
+            className="w-full border rounded-lg px-3 py-2"
+          />
+          {(type === "1" || account?.type === 1) && (
+            <div className="space-y-4">
+              <label
+                htmlFor="creditLimit"
+                className="block text-sm font-medium"
+              >
+                Credit Limit
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                value={creditLimit}
+                onChange={(e) => setCreditLimit(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2"
+              />
+              <label
+                htmlFor="paymentDueDay"
+                className="block text-sm font-medium"
+              >
+                Payment Due Date
+              </label>
+              <input
+                type="number"
+                value={paymentDueDay}
+                onChange={(e) => setPaymentDueDay(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2"
+              />
+            </div>
+          )}
 
           {error && <p className="text-red-600 text-sm">{error}</p>}
 
